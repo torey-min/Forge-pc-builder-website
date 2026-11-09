@@ -1,7 +1,5 @@
 Forge PC Builder
 
-### Build Your Dream PC.
-
 Forge PC Builder is a dynamic web development project developed as part of the **Dynamic Web Development (DWD) module**. The project focuses on creating an interactive PC building platform where users can explore computer components, customise their own PC builds, and manage their configurations.
 
 The website combines a modern gaming-inspired interface with dynamic functionality powered by PHP and MySQL.
