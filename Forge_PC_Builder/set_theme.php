@@ -8,7 +8,7 @@ if ($theme != 'dark') {
     $theme = 'light';
 }
 
-// "/" means the cookie works on every page of the site
+// "/" for cookie works on every page of the site
 setcookie("theme", $theme, time() + (86400 * 70), "/");
 
 echo $theme;

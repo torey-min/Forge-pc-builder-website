@@ -15,7 +15,9 @@ include 'header.php';
     <div class="hero-panel">
         <strong>Build checklist</strong>
         <?php foreach ($categories as $name => $url) { ?>
-            <div><?php echo $name; ?> <span class="hint">Browse →</span></div>
+            <div class="checklist-row"><?php echo $name; ?> <a class="button small"
+             href="<?php echo $url; ?>">Browse</a>
+             </div>
         <?php } ?>
     </div>
 </section>
