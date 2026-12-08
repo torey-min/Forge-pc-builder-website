@@ -1,16 +1,16 @@
 Forge PC Builder
 
-Forge PC Builder is a dynamic web development project developed as part of the **Dynamic Web Development (DWD) module**. The project focuses on creating an interactive PC building platform where users can explore computer components, customise their own PC builds, and manage their configurations.
+Forge PC Builder is a dynamic web development project developed as part of the **Dynamic Web Development (DWD) module. The project focuses on creating a PC building platform where users can explore computer components, customise their own PC builds, and manage their configurations.
 
-The website combines a modern gaming-inspired interface with dynamic functionality powered by PHP and MySQL.
+The website contains functionality powered by PHP and MySQL.
 
 ---
 
-## Project Overview
+Project Overview
 
 Building a custom PC can be challenging, especially when choosing compatible components within a specific budget.
 
-### Forge PC Builder aims to simplify this process by providing a platform where users can:
+Goals of this website are:
 
 - Browse and explore PC components.
 - View detailed component specifications.
@@ -18,23 +18,7 @@ Building a custom PC can be challenging, especially when choosing compatible com
 - Calculate the total cost of a selected configuration.
 - Manage and save their PC builds.
 
-The project demonstrates the practical application of front-end development, server-side programming, database integration, and dynamic web functionality.
-
-## Key Features
-
-| Feature | Description |
-|---|---|
-| Component Catalogue | Browse available PC components and specifications. |
-| PC Builder | Select different components to create a custom PC. |
-| Price Calculation | Dynamically calculate the total price of a build. |
-| Component Details | Display specifications and information for each component. |
-| User Accounts | User registration and login functionality. |
-| Build Management | Save and manage custom PC configurations. |
-| Database Integration | Store and retrieve component and user information using MySQL. |
-
-*Feature availability may vary as development progresses.*
-
-## 🛠️ Technologies Used
+Technologies or programs that I Used
 
 **Frontend**
 - HTML5
@@ -53,7 +37,7 @@ The project demonstrates the practical application of front-end development, ser
 - GitHub Codespaces
 - phpMyAdmin
 
-## Database Design
+Database Design
 
 The project uses an existing relational database structure provided as part of the module requirements.
 
@@ -73,19 +57,6 @@ The database consists of **9 tables**:
 | `build_components` | Records components selected for each build. |
 
 The component specification tables are linked to the main `components` table through `component_id`, while user builds are connected through relational database relationships.
-
-## Design Concept
-
-The website follows a modern gaming-inspired visual identity.
-
-- Dark user interface.
-- RGB-inspired accent colours.
-- Modern typography and layouts.
-- Interactive component cards.
-- Clean and responsive navigation.
-- Gaming hardware-inspired aesthetics.
-
-The goal is to create an interface that feels familiar to PC enthusiasts while remaining easy to navigate.
 
 ## Project Structure
 
@@ -112,9 +83,7 @@ Forge-PC-Builder/
 └── ...
 ```
 
-*The structure above is an example and can be updated to reflect the actual repository.*
 
-## Getting Started
 
 To run the project locally:
 
@@ -140,7 +109,7 @@ To run the project locally:
    http://localhost/Forge-PC-Builder/
    ```
 
-## Academic Context
+Academic Context
 
 **Module:** Dynamic Web Development (DWD)
 
@@ -166,9 +135,9 @@ The project is being developed incrementally, with the aim of implementing the c
 
 ---
 
-## Developer
+Developer
 
-**Min Kyaw**
+MEEEEEEEEEEEEEEEEEEEEEEEEEEEE
 
 ---
 
