@@ -1,4 +1,4 @@
 <?php
 $category = 'Motherboard';
-require 'category_page.php';
+include 'category_page.php';
 ?>

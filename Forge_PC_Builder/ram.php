@@ -1,4 +1,4 @@
 <?php
 $category = 'RAM';
-require 'category_page.php';
+include 'category_page.php';
 ?>

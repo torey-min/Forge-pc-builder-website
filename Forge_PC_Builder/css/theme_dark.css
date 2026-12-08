@@ -1,0 +1,71 @@
+/* Dark theme: loaded after style.css and overwrites some of its colours. */
+
+:root {
+    --paper: #15181d;
+    --card: #1e2229;
+    --ink: #e8e6e1;
+    --muted: #9aa3ad;
+    --line: #343a44;
+    --soft: #2b2420;
+    --blue: #7fb0ea;
+}
+
+.topbar {
+    background: #1a1d23;
+    border-bottom-color: #343a44;
+}
+
+.topbar nav a,
+.sidebar a {
+    color: #c3c9d0;
+}
+
+.hero,
+.filter-box {
+    background: #1a1e24;
+    border-color: #343a44;
+}
+
+.hero-panel div {
+    border-bottom-color: #343a44;
+}
+
+.filter {
+    background: #1e2229;
+    border-color: #343a44;
+}
+
+.filter label,
+.table th {
+    color: #9aa3ad;
+}
+
+.filter select,
+.filter input[type=number],
+.modal input,
+.modal select,
+.save-form input {
+    background: #262b33;
+    color: var(--ink);
+    border-color: #3d444f;
+}
+
+.button.small {
+    color: var(--ink);
+    border-color: #4a515c;
+}
+
+.note {
+    background: #262b33;
+    color: #b5bcc4;
+}
+
+.table th,
+.table td {
+    border-bottom-color: #343a44;
+}
+
+.danger-button {
+    background: #2b1d1a;
+    color: #f0a08c;
+}
