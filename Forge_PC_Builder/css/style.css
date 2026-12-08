@@ -559,3 +559,97 @@ p {
     background: #a83e2b;
     color: #fff;
 }
+
+/* ---------- Small helper classes (instead of style="" in the PHP pages) ---------- */
+
+.section-title {
+    margin-top: 26px;
+}
+
+.hint {
+    float: right;
+    color: #8a9198;
+}
+
+.arrow {
+    float: right;
+    color: var(--orange);
+}
+
+.link {
+    color: var(--blue);
+}
+
+.spaced {
+    margin-top: 12px;
+}
+
+.sidebar .eyebrow {
+    padding: 5px 9px;
+}
+
+.save-form {
+    margin-top: 18px;
+}
+
+.save-form input {
+    padding: 8px;
+    border: 1px solid #d2cabb;
+    border-radius: 5px;
+    margin: 0 8px 10px;
+}
+
+/* ---------- Pop ups (modals) ---------- */
+
+/* Both start hidden (display: none). js/utils.js changes them to display: block */
+#backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 10;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 430px;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px;
+    z-index: 20; /* higher than the backdrop, so it sits in front */
+}
+
+.modal .close {
+    float: right;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.modal label {
+    display: block;
+    font-size: 11px;
+    margin: 13px 0 5px;
+}
+
+.modal input,
+.modal select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d2cabb;
+    border-radius: 5px;
+    font: inherit;
+}
+
+.modal button {
+    width: 100%;
+    margin: 15px 0 10px;
+}

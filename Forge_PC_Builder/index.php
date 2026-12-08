@@ -1,9 +1,9 @@
 <?php
-require 'config.php';
+include 'config.php';
 
 $page_title = 'Build your next PC';
 $active_page = 'home';
-require 'header.php';
+include 'header.php';
 ?>
 <section class="hero">
     <div>
@@ -14,19 +14,19 @@ require 'header.php';
     </div>
     <div class="hero-panel">
         <strong>Build checklist</strong>
-        <?php foreach (categories() as $name => $url): ?>
-            <div><?= e($name) ?> <span style="float:right;color:#8a9198">Browse →</span></div>
-        <?php endforeach; ?>
+        <?php foreach ($categories as $name => $url) { ?>
+            <div><?php echo $name; ?> <span class="hint">Browse →</span></div>
+        <?php } ?>
     </div>
 </section>
 
-<h2 style="margin-top:26px">Choose a category</h2>
+<h2 class="section-title">Choose a category</h2>
 <div class="tiles">
-    <?php foreach (categories() as $name => $url): ?>
-        <a class="tile" href="<?= e($url) ?>">
-            <strong><?= e($name) ?> <span style="float:right;color:var(--orange)">→</span></strong>
-            <p>Browse and filter <?= e(strtolower($name)) ?> parts</p>
+    <?php foreach ($categories as $name => $url) { ?>
+        <a class="tile" href="<?php echo $url; ?>">
+            <strong><?php echo $name; ?> <span class="arrow">→</span></strong>
+            <p>Browse and filter <?php echo strtolower($name); ?> parts</p>
         </a>
-    <?php endforeach; ?>
+    <?php } ?>
 </div>
-<?php require 'footer.php'; ?>
+<?php include 'footer.php'; ?>

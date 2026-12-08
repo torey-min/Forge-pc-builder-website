@@ -1,108 +1,94 @@
 <?php
-require 'config.php';
+include 'config.php';
+
 $page_title = 'My Builds';
 $active_page = 'builds';
+include 'header.php';
 
-if (!isset($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
-require 'header.php';
-
-if (empty($_SESSION['user_id'])):
+// Not logged in: show a log in button and stop
+if (!isset($_SESSION['user_id'])) {
 ?>
     <section class="panel">
         <h1>My Builds</h1>
         <p>Log in to see the builds saved to your account.</p>
-        <a class="button" href="login.php">Log in</a>
+        <button class="button" type="button" onclick="showLogin()">Log in</button>
     </section>
 <?php
-    require 'footer.php';
-    exit;
-endif;
-
-if (!isset($db)) {
-    require 'footer.php';
+    include 'footer.php';
     exit;
 }
 
-$userId = (int)$_SESSION['user_id'];
-$builds = fetch_rows(
-    $db,
-    'SELECT build_id, name, created_at FROM builds WHERE user_id = ? ORDER BY updated_at DESC',
-    'i',
-    [$userId]
+$user_id = $_SESSION['user_id'];
+
+// All the builds for this user, newest first
+$stmt = $conn->prepare("SELECT build_id, name, created_at FROM builds WHERE user_id = ? ORDER BY created_at DESC");
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$builds = $stmt->get_result();
+
+// Used inside the loop to get the components of each build
+$item_stmt = $conn->prepare(
+    "SELECT c.type, c.brand, c.name, c.price, bc.quantity
+     FROM build_components bc
+     JOIN components c ON c.component_id = bc.component_id
+     WHERE bc.build_id = ?
+     ORDER BY c.type"
 );
 ?>
 <div class="eyebrow">Saved parts</div>
 <h1>My Builds</h1>
 
-<?php if (isset($_GET['saved'])): ?>
+<?php if (isset($_GET['saved'])) { ?>
     <div class="alert success">Your build has been saved.</div>
-<?php endif; ?>
-<?php if (isset($_GET['deleted'])): ?>
-    <div class="alert success">The build was deleted.</div>
-<?php endif; ?>
-<?php if (isset($_GET['delete_error'])): ?>
-    <div class="alert error">The build could not be deleted. Refresh the page and try again.</div>
-<?php endif; ?>
+<?php } ?>
 
-<?php if (!$builds): ?>
-    <div class="empty">You have not saved a build yet.
-        <a href="builder.php" style="color:var(--blue)">Start building →</a>
-    </div>
-<?php endif; ?>
+<!-- Messages from deleteBuild() (js/builder.js) go here -->
+<div id="delete_response"></div>
 
-<?php foreach ($builds as $build):
-    $buildId = (int)$build['build_id'];
-    $items = fetch_rows(
-        $db,
-        'SELECT c.type, c.brand, c.name, c.price, bc.quantity
-         FROM build_components bc
-         JOIN components c ON c.component_id = bc.component_id
-         WHERE bc.build_id = ?
-         ORDER BY c.type',
-        'i',
-        [$buildId]
-    );
-    
-    // Total price Calculation -- Min
-    $total = array_sum(array_map(
-        fn($item) => (float)$item['price'] * (int)$item['quantity'],
-        $items
-    ));
+<?php if ($builds->num_rows == 0) { ?>
+    <div class="empty">You have not saved a build yet. <a href="builder.php" class="link">Start building →</a></div>
+<?php } ?>
+
+<?php
+while ($build = $builds->fetch_assoc()) {
+    $build_id = $build['build_id'];
+
+    $item_stmt->bind_param("i", $build_id);
+    $item_stmt->execute();
+    $items = $item_stmt->get_result();
 ?>
-    <section class="panel saved-build">
+    <section class="panel saved-build" id="build_<?php echo $build_id; ?>">
         <div class="saved-build-heading">
             <div>
-                <h2><?= e($build['name']) ?></h2>
-                <p>Saved <?= e($build['created_at']) ?></p>
+                <h2><?php echo htmlspecialchars($build['name']); ?></h2>
+                <p>Saved <?php echo $build['created_at']; ?></p>
             </div>
-            <!-- How to delete a build /Min -->
-            <form method="post" action="delete_build.php"
-                  onsubmit="return confirm('Delete this saved build? This cannot be undone.');">
-                <input type="hidden" name="build_id" value="<?= $buildId ?>">
-                <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
-                <button class="danger-button" type="submit">Delete build</button>
-            </form>
+            <button class="danger-button" type="button" onclick="deleteBuild(<?php echo $build_id; ?>)">Delete build</button>
         </div>
-        <?php if ($items): ?>
+
+        <?php if ($items->num_rows == 0) { ?>
+            <p class="note">This saved build has no components.</p>
+        <?php } else { ?>
             <table class="table">
                 <thead><tr><th>Category</th><th>Component</th><th>Price</th></tr></thead>
                 <tbody>
-                <?php foreach ($items as $item): ?>
+                <?php
+                $total = 0;
+                while ($item = $items->fetch_assoc()) {
+                    // Total price calculation -- Min
+                    $line_price = $item['price'] * $item['quantity'];
+                    $total = $total + $line_price;
+                ?>
                     <tr>
-                        <td><?= e($item['type']) ?></td>
-                        <td><?= e($item['brand'].' '.$item['name']) ?></td>
-                        <td><?= euro((float)$item['price'] * (int)$item['quantity']) ?></td>
+                        <td><?php echo $item['type']; ?></td>
+                        <td><?php echo htmlspecialchars($item['brand'] . ' ' . $item['name']); ?></td>
+                        <td>€<?php echo number_format($line_price, 2); ?></td>
                     </tr>
-                <?php endforeach; ?>
+                <?php } ?>
                 </tbody>
             </table>
-        <?php else: ?>
-            <p class="note">This saved build has no components.</p>
-        <?php endif; ?>
-        <p><strong>Total: <?= euro($total) ?></strong></p>
+            <p><strong>Total: €<?php echo number_format($total, 2); ?></strong></p>
+        <?php } ?>
     </section>
-<?php endforeach; ?>
-<?php require 'footer.php'; ?>
+<?php } ?>
+<?php include 'footer.php'; ?>

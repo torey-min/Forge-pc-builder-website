@@ -1,14 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Populating PC Builder Database</title>
+</head>
+<body>
+
 <?php
-declare(strict_types=1);
+// Run this once, after pc_builder_create_database.php, to add the sample components.
 
+$servername = "MinProject";
+$username = "root";
+$password = "";
+$dbname = "pc_builder";
 
-$servername = 'MinProject';
-$username = 'root';
-$password = '';
-$dbname = 'pc_builder';
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
+// Sample components: [brand, name, price, [specs...]]
+// The specs are in the same order as the columns in each INSERT further down.
 $catalog = [
     'CPU' => [
         ['AMD', 'Ryzen 5 3600', 89.00, ['AM4', 6, 12, 3.6, 4.2, 65]],
@@ -166,155 +172,74 @@ $catalog = [
     ],
 ];
 
-$specUpserts = [
-    'CPU' => [
-        'sql' => 'INSERT INTO cpu_specs
-            (component_id, socket, cores, threads, base_clock_ghz, boost_clock_ghz, tdp_w)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                socket=VALUES(socket),
-                cores=VALUES(cores),
-                threads=VALUES(threads),
-                base_clock_ghz=VALUES(base_clock_ghz),
-                boost_clock_ghz=VALUES(boost_clock_ghz),
-                tdp_w=VALUES(tdp_w)',
-        'types' => 'isiiddi',
-    ],
-    'GPU' => [
-        'sql' => 'INSERT INTO gpu_specs
-            (component_id, vram_gb, length_mm, tdp_w, power_connectors)
-            VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                vram_gb=VALUES(vram_gb),
-                length_mm=VALUES(length_mm),
-                tdp_w=VALUES(tdp_w),
-                power_connectors=VALUES(power_connectors)',
-        'types' => 'iiiis',
-    ],
-    'Motherboard' => [
-        'sql' => 'INSERT INTO motherboard_specs
-            (component_id, socket, chipset, form_factor, ram_type, ram_slots, max_ram_gb, m2_slots, sata_ports)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                socket=VALUES(socket),
-                chipset=VALUES(chipset),
-                form_factor=VALUES(form_factor),
-                ram_type=VALUES(ram_type),
-                ram_slots=VALUES(ram_slots),
-                max_ram_gb=VALUES(max_ram_gb),
-                m2_slots=VALUES(m2_slots),
-                sata_ports=VALUES(sata_ports)',
-        'types' => 'issssiiii',
-    ],
-    'RAM' => [
-        'sql' => 'INSERT INTO ram_specs
-            (component_id, ram_type, capacity_gb, modules, speed_mhz)
-            VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                ram_type=VALUES(ram_type),
-                capacity_gb=VALUES(capacity_gb),
-                modules=VALUES(modules),
-                speed_mhz=VALUES(speed_mhz)',
-        'types' => 'isiii',
-    ],
-    'Storage' => [
-        'sql' => 'INSERT INTO storage_specs
-            (component_id, storage_type, interface, capacity_gb)
-            VALUES (?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                storage_type=VALUES(storage_type),
-                interface=VALUES(interface),
-                capacity_gb=VALUES(capacity_gb)',
-        'types' => 'issi',
-    ],
-    'PSU' => [
-        'sql' => 'INSERT INTO psu_specs
-            (component_id, wattage, efficiency_rating, modular)
-            VALUES (?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                wattage=VALUES(wattage),
-                efficiency_rating=VALUES(efficiency_rating),
-                modular=VALUES(modular)',
-        'types' => 'iiss',
-    ],
-];
+$conn = new mysqli($servername, $username, $password, $dbname);
+$conn->set_charset("utf8mb4");
 
-function bindAndExecute(mysqli_stmt $statement, string $types, array $values): void
-{
-    $arguments = [$types];
-    foreach ($values as &$value) {
-        $arguments[] = &$value;
-    }
-    call_user_func_array([$statement, 'bind_param'], $arguments);
-    $statement->execute();
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
 }
 
-$connection = null;
-try {
-    $connection = new mysqli($servername, $username, $password, $dbname);
-    $connection->set_charset('utf8mb4');
-    $connection->begin_transaction();
+// Stop if the components have already been added, so we don't add them twice
+$result = $conn->query("SELECT COUNT(*) AS total FROM components");
+$row = $result->fetch_assoc();
+if ($row['total'] > 0) {
+    die("The components table already has " . $row['total'] . " rows, so nothing was added.");
+}
 
-    $findComponent = $connection->prepare(
-        'SELECT component_id FROM components WHERE type = ? AND brand = ? AND name = ? LIMIT 1'
-    );
-    $insertComponent = $connection->prepare(
-        'INSERT INTO components (type, brand, name, price, image_url, is_active) VALUES (?, ?, ?, ?, NULL, 1)'
-    );
-    $updateComponent = $connection->prepare(
-        'UPDATE components SET price = ?, is_active = 1 WHERE component_id = ?'
-    );
-    $componentId = 0;
-    $findComponent->bind_param('sss', $type, $brand, $name);
-    $findComponent->bind_result($componentId);
+$stmt = $conn->prepare("INSERT INTO components (type, brand, name, price) VALUES (?, ?, ?, ?)");
 
-    $preparedSpecs = [];
-    foreach ($specUpserts as $typeName => $definition) {
-        $preparedSpecs[$typeName] = $connection->prepare($definition['sql']);
-    }
+$count = 0;
+foreach ($catalog as $type => $items) {
+    foreach ($items as $item) {
+        $brand = $item[0];
+        $name = $item[1];
+        $price = $item[2];
 
-    foreach ($catalog as $type => $items) {
-        foreach ($items as $item) {
-            [$brand, $name, $price, $specs] = array_pad($item, 4, null);
-            $findComponent->free_result();
-            $findComponent->execute();
-            $found = $findComponent->fetch();
-            $findComponent->free_result();
+        // 1. Add the component
+        $stmt->bind_param("sssd", $type, $brand, $name, $price);
+        $stmt->execute();
 
-            if ($found) {
-                bindAndExecute($updateComponent, 'di', [$price, $componentId]);
-            } else {
-                bindAndExecute($insertComponent, 'sssd', [$type, $brand, $name, $price]);
-                $componentId = (int) $connection->insert_id;
-            }
+        // The id MySQL gave the new component, needed for the specs table
+        $component_id = $conn->insert_id;
+        $count++;
 
-            if (isset($specUpserts[$type])) {
-                $definition = $specUpserts[$type];
-                bindAndExecute($preparedSpecs[$type], $definition['types'], array_merge([$componentId], $specs));
-            }
+        // 2. Add its specs (Case has no specs table)
+        if ($type == 'Case') {
+            continue;
         }
-    }
+        $specs = $item[3];
 
-    $connection->commit();
-    echo '<h1>Sample catalog is ready</h1>';
-    echo '<p>20 components were added or updated in each of the seven categories (140 total).</p>';
-    echo '<p>Sample prices are illustrative EUR values. Case listings use the existing components table; no case_specs table was added.</p>';
-    echo '<p>For security, remove or restrict access to this setup script after running it.</p>';
-} catch (Throwable $exception) {
-    if ($connection instanceof mysqli) {
-        try {
-            $connection->rollback();
-        } catch (Throwable $ignored) {
-            // The connection may not have reached the transaction stage.
+        if ($type == 'CPU') {
+            $spec_stmt = $conn->prepare("INSERT INTO cpu_specs (component_id, socket, cores, threads, base_clock_ghz, boost_clock_ghz, tdp_w) VALUES (?, ?, ?, ?, ?, ?, ?)");
+            $spec_stmt->bind_param("isiiddi", $component_id, $specs[0], $specs[1], $specs[2], $specs[3], $specs[4], $specs[5]);
+        } elseif ($type == 'GPU') {
+            $spec_stmt = $conn->prepare("INSERT INTO gpu_specs (component_id, vram_gb, length_mm, tdp_w, power_connectors) VALUES (?, ?, ?, ?, ?)");
+            $spec_stmt->bind_param("iiiis", $component_id, $specs[0], $specs[1], $specs[2], $specs[3]);
+        } elseif ($type == 'Motherboard') {
+            $spec_stmt = $conn->prepare("INSERT INTO motherboard_specs (component_id, socket, chipset, form_factor, ram_type, ram_slots, max_ram_gb, m2_slots, sata_ports) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $spec_stmt->bind_param("issssiiii", $component_id, $specs[0], $specs[1], $specs[2], $specs[3], $specs[4], $specs[5], $specs[6], $specs[7]);
+        } elseif ($type == 'RAM') {
+            $spec_stmt = $conn->prepare("INSERT INTO ram_specs (component_id, ram_type, capacity_gb, modules, speed_mhz) VALUES (?, ?, ?, ?, ?)");
+            $spec_stmt->bind_param("isiii", $component_id, $specs[0], $specs[1], $specs[2], $specs[3]);
+        } elseif ($type == 'Storage') {
+            $spec_stmt = $conn->prepare("INSERT INTO storage_specs (component_id, storage_type, interface, capacity_gb) VALUES (?, ?, ?, ?)");
+            $spec_stmt->bind_param("issi", $component_id, $specs[0], $specs[1], $specs[2]);
+        } elseif ($type == 'PSU') {
+            $spec_stmt = $conn->prepare("INSERT INTO psu_specs (component_id, wattage, efficiency_rating, modular) VALUES (?, ?, ?, ?)");
+            $spec_stmt->bind_param("iiss", $component_id, $specs[0], $specs[1], $specs[2]);
         }
+
+        $spec_stmt->execute();
     }
-    http_response_code(500);
-    error_log($exception->getMessage());
-    echo '<h1>Sample catalog could not be loaded</h1>';
-    echo '<p>Check the MySQL service, connection settings, and database tables.</p>';
 }
 
-if ($connection instanceof mysqli) {
-    $connection->close();
-}
+echo "<h1>Sample catalog is ready</h1>";
+echo "<p>" . $count . " components were added (20 in each of the seven categories).</p>";
+echo "<p>For security, remove or restrict access to this setup script after running it.</p>";
+
+$conn->close();
 ?>
+
+</body>
+</html>

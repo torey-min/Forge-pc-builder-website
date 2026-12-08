@@ -1,52 +1,40 @@
 <?php
-require 'config.php';
+// Saves the current build (from $_SESSION['build']) to the builds and build_components tables
+include 'config.php';
 
-if (empty($_SESSION['user_id'])) {
-    header('Location: login.php');
+// Must be logged in, and the build must have something in it
+if (!isset($_SESSION['user_id'])) {
+    header('Location: builder.php');
     exit;
 }
-
-if (!isset($db)) {
-    http_response_code(503);
-    exit('Database unavailable.');
-}
-
-$parts = selected_build_rows($db);
-if (!$parts) {
+if (count($_SESSION['build']) == 0) {
     header('Location: builder.php');
     exit;
 }
 
-$name = trim($_POST['name'] ?? 'My PC Build');
-if ($name === '') {
-    $name = 'My PC Build';
+$build_name = trim($_POST['name'] ?? '');
+if ($build_name == '') {
+    $build_name = 'My PC Build';
 }
-$userId = (int) $_SESSION['user_id'];
+$user_id = $_SESSION['user_id'];
 
-try {
-    $db->begin_transaction();
+// 1. Add the build
+$stmt = $conn->prepare("INSERT INTO builds (user_id, name) VALUES (?, ?)");
+$stmt->bind_param("is", $user_id, $build_name);
+$stmt->execute();
 
-    $buildStatement = $db->prepare('INSERT INTO builds (user_id, name) VALUES (?, ?)');
-    $buildStatement->bind_param('is', $userId, $name);
-    $buildStatement->execute();
-    $buildId = $db->insert_id;
+// The id MySQL gave the new build
+$build_id = $conn->insert_id;
 
-    $componentStatement = $db->prepare(
-        'INSERT INTO build_components (build_id, component_id, quantity) VALUES (?, ?, 1)'
-    );
-    foreach ($parts as $part) {
-        $componentId = (int) $part['component_id'];
-        $componentStatement->bind_param('ii', $buildId, $componentId);
-        $componentStatement->execute();
-    }
-
-    $db->commit();
-    $_SESSION['build'] = [];
-    header('Location: my_builds.php?saved=1');
-    exit;
-} catch (Throwable $e) {
-    $db->rollback();
-    http_response_code(500);
-    exit('The build could not be saved. Please try again.');
+// 2. Add each component in the build
+$stmt = $conn->prepare("INSERT INTO build_components (build_id, component_id, quantity) VALUES (?, ?, 1)");
+foreach ($_SESSION['build'] as $type => $component_id) {
+    $stmt->bind_param("ii", $build_id, $component_id);
+    $stmt->execute();
 }
+
+// Empty the current build, and go to My Builds
+$_SESSION['build'] = [];
+header('Location: my_builds.php?saved=1');
+exit;
 ?>

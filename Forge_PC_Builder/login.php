@@ -1,54 +1,30 @@
 <?php
-require 'config.php';
+// Child page: fetched by loginUser() in js/utils.js. Returns JSON.
+// Note: $username and $password are used in db_connect.php, so different names are used here.
+include 'config.php';
 
-$error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($db)) {
-    $login = trim($_POST['login'] ?? '');
-    $password = $_POST['password'] ?? '';
+$login_name = trim($_POST['login'] ?? '');
+$login_password = $_POST['password'] ?? '';
 
-    $users = fetch_rows(
-        $db,
-        'SELECT user_id, username, email, password_hash
-         FROM users
-         WHERE username = ? OR email = ?
-         LIMIT 1',
-        'ss',
-        [$login, $login]
-    );
+// The user can log in with their username or their email
+$stmt = $conn->prepare("SELECT user_id, username, password_hash FROM users WHERE username = ? OR email = ? LIMIT 1");
+$stmt->bind_param("ss", $login_name, $login_name);
+$stmt->execute();
+$result = $stmt->get_result();
 
-    if ($users && password_verify($password, $users[0]['password_hash'])) {
-        session_regenerate_id(true);
-        $_SESSION['user_id'] = (int) $users[0]['user_id'];
-        $_SESSION['username'] = $users[0]['username'];
-        header('Location: builder.php');
-        exit;
+if ($result->num_rows == 1) {
+    $row = $result->fetch_assoc();
+
+    // The password is hashed in the database, so password_verify is used to check it
+    if (password_verify($login_password, $row['password_hash'])) {
+        $_SESSION['user_id'] = $row['user_id'];
+        $_SESSION['username'] = $row['username'];
+
+        echo json_encode(['success' => true, 'message' => 'Login successful']);
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Incorrect password.']);
     }
-
-    $error = 'Those login details did not match an account.';
+} else {
+    echo json_encode(['success' => false, 'message' => 'That username or email is not registered.']);
 }
-
-$page_title = 'Log in';
-$active_page = '';
-require 'header.php';
 ?>
-<section class="panel formbox">
-    <div class="eyebrow">FORGE account</div>
-    <h1>Log in</h1>
-    <p>Log in to save and revisit builds.</p>
-
-    <?php if ($error): ?>
-        <div class="alert error"><?= e($error) ?></div>
-    <?php endif; ?>
-
-    <form method="post">
-        <label for="login">Username or email</label>
-        <input id="login" name="login" required>
-
-        <label for="password">Password</label>
-        <input id="password" type="password" name="password" required>
-
-        <button class="primary" type="submit">Log in</button>
-    </form>
-    <p>New here? <a href="register.php" style="color:var(--blue)">Create an account</a></p>
-</section>
-<?php require 'footer.php'; ?>
