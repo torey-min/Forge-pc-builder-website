@@ -12,16 +12,18 @@ function showComponents() {
         method: "POST",
         body: formData
     })
-        .then(response => {
+        .then(function (response) {
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }
             return response.text();
         })
-        .then(data => {
+        .then(function (data) {
             document.getElementById("component_response").innerHTML = data;
         })
-        .catch(error => console.error("Error:", error));
+        .catch(function (error) {
+            console.error("Error:", error);
+        });
 }
 
 // Shows the slider's number next to its label (e.g. min_cores -> v_min_cores)
@@ -51,14 +53,18 @@ function addToBuild(componentId) {
         method: "POST",
         body: formData
     })
-        .then(response => response.json())
-        .then(data => {
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (data) {
             var messageClass = data.success ? "alert success" : "alert error";
             document.getElementById("build_message").innerHTML =
                 "<div class='" + messageClass + "'>" + data.message + " <a href='builder.php' class='link'>View build →</a></div>";
             document.getElementById("build_count").textContent = data.count;
         })
-        .catch(error => console.error("Error:", error));
+        .catch(function (error) {
+            console.error("Error:", error);
+        });
 }
 
 // ---------- Builder page ----------
@@ -66,11 +72,15 @@ function addToBuild(componentId) {
 // Gets the build table from get_build.php and puts it into build_response
 function updateBuild() {
     fetch("get_build.php")
-        .then(response => response.text())
-        .then(data => {
+        .then(function (response) {
+            return response.text();
+        })
+        .then(function (data) {
             document.getElementById("build_response").innerHTML = data;
         })
-        .catch(error => console.error("Error:", error));
+        .catch(function (error) {
+            console.error("Error:", error);
+        });
 }
 
 // Called by the "Remove" buttons in the build table
@@ -82,12 +92,16 @@ function removeFromBuild(type) {
         method: "POST",
         body: formData
     })
-        .then(response => response.text())
-        .then(data => {
+        .then(function (response) {
+            return response.text();
+        })
+        .then(function (data) {
             // Show the build again, without the removed part
             updateBuild();
         })
-        .catch(error => console.error("Error:", error));
+        .catch(function (error) {
+            console.error("Error:", error);
+        });
 }
 
 // ---------- My Builds page ----------
@@ -105,8 +119,10 @@ function deleteBuild(buildId) {
         method: "POST",
         body: formData
     })
-        .then(response => response.json())
-        .then(data => {
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (data) {
             if (data.success) {
                 // Take the build off the page
                 document.getElementById("build_" + buildId).remove();
@@ -115,7 +131,9 @@ function deleteBuild(buildId) {
                 document.getElementById("delete_response").innerHTML = "<div class='alert error'>" + data.message + "</div>";
             }
         })
-        .catch(error => console.error("Error:", error));
+        .catch(function (error) {
+            console.error("Error:", error);
+        });
 }
 
 // ---------- When a page loads ----------
