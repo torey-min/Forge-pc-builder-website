@@ -83,7 +83,13 @@ function setTheme(theme) {
     })
         .then(response => response.text())
         .then(data => {
-            document.getElementById("theme_css").href = "css/theme_" + data + ".css";
+            var themeLink = document.getElementById("theme_css");
+            if (data == "dark") {
+                themeLink.href = "css/theme_dark.css";
+            } else {
+                // Light is the default in style.css, so remove the dark style sheet
+                themeLink.removeAttribute("href");
+            }
         })
         .catch(error => console.error("Error:", error));
 }

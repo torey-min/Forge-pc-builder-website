@@ -10,8 +10,8 @@ $active_page = $active_page ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo htmlspecialchars($page_title); ?> · FORGE</title>
     <link rel="stylesheet" href="css/style.css">
-    <!-- Theme style sheet goes after style.css, because it overwrites some of its colours -->
-    <link rel="stylesheet" id="theme_css" href="css/theme_<?php echo $theme; ?>.css">
+    <!-- Dark theme sheet goes after style.css and overwrites its colours. Light = style.css alone, so no href. -->
+    <link rel="stylesheet" id="theme_css"<?php if ($theme == 'dark') { echo ' href="css/theme_dark.css"'; } ?>>
 </head>
 <body>
     <header class="topbar">
