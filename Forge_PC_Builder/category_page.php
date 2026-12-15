@@ -28,7 +28,7 @@ $brand_result = $stmt->get_result();
             <div>
                 <div class="eyebrow">Components / <?php echo $category; ?></div>
                 <h1><?php echo $category; ?></h1>
-                <p>Change any filter and the results update straight away.</p>
+                <p>Change any filter</p>
             </div>
             <a class="button small" href="builder.php">
                 Current build (<span id="build_count"><?php echo count($_SESSION['build']); ?></span>)
