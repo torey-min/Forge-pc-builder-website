@@ -19,7 +19,8 @@ if ($build_name == '') {
 $user_id = $_SESSION['user_id'];
 
 // 1. Add the build
-$stmt = $conn->prepare("INSERT INTO builds (user_id, name) VALUES (?, ?)");
+$sql = "INSERT INTO builds (user_id, name) VALUES (?, ?)";
+$stmt = $conn->prepare($sql);
 $stmt->bind_param("is", $user_id, $build_name);
 $stmt->execute();
 
@@ -27,7 +28,8 @@ $stmt->execute();
 $build_id = $conn->insert_id;
 
 // 2. Add each component in the build
-$stmt = $conn->prepare("INSERT INTO build_components (build_id, component_id, quantity) VALUES (?, ?, 1)");
+$sql = "INSERT INTO build_components (build_id, component_id, quantity) VALUES (?, ?, 1)";
+$stmt = $conn->prepare($sql);
 foreach ($_SESSION['build'] as $type => $component_id) {
     $stmt->bind_param("ii", $build_id, $component_id);
     $stmt->execute();

@@ -5,7 +5,8 @@ include 'config.php';
 
 $component_id = (int) ($_POST['component_id'] ?? 0);
 
-$stmt = $conn->prepare("SELECT type, brand, name FROM components WHERE component_id = ? AND is_active = 1 LIMIT 1");
+$sql = "SELECT type, brand, name FROM components WHERE component_id = ? AND is_active = 1 LIMIT 1";
+$stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $component_id);
 $stmt->execute();
 $result = $stmt->get_result();

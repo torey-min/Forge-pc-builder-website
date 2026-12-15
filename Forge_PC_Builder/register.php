@@ -23,7 +23,8 @@ if (strpos($new_email, '@') === false) {
 
 // Is the username already taken?
 $username_check = 0;
-$stmt = $conn->prepare("SELECT user_id FROM users WHERE username = ?");
+$sql = "SELECT user_id FROM users WHERE username = ?";
+$stmt = $conn->prepare($sql);
 $stmt->bind_param("s", $new_username);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -33,7 +34,8 @@ if ($result->num_rows > 0) {
 
 // Is the email already used?
 $email_check = 0;
-$stmt = $conn->prepare("SELECT user_id FROM users WHERE email = ?");
+$sql = "SELECT user_id FROM users WHERE email = ?";
+$stmt = $conn->prepare($sql);
 $stmt->bind_param("s", $new_email);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -45,7 +47,8 @@ if ($username_check != 1 && $email_check != 1) {
     // Save a hash of the password, never the password itself
     $password_hash = password_hash($new_password, PASSWORD_DEFAULT);
 
-    $stmt = $conn->prepare("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)");
+    $sql = "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)";
+    $stmt = $conn->prepare($sql);
     $stmt->bind_param("sss", $new_username, $new_email, $password_hash);
     $stmt->execute();
 

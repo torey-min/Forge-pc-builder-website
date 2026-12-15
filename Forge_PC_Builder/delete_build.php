@@ -12,14 +12,16 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 
 // Check the build belongs to this user, so nobody can delete another account's build
-$stmt = $conn->prepare("SELECT build_id FROM builds WHERE build_id = ? AND user_id = ? LIMIT 1");
+$sql = "SELECT build_id FROM builds WHERE build_id = ? AND user_id = ? LIMIT 1";
+$stmt = $conn->prepare($sql);
 $stmt->bind_param("ii", $build_id, $user_id);
 $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows == 1) {
     // build_components rows are removed too (ON DELETE CASCADE in the database)
-    $stmt = $conn->prepare("DELETE FROM builds WHERE build_id = ? AND user_id = ?");
+    $sql = "DELETE FROM builds WHERE build_id = ? AND user_id = ?";
+    $stmt = $conn->prepare($sql);
     $stmt->bind_param("ii", $build_id, $user_id);
     $stmt->execute();
 

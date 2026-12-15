@@ -39,8 +39,10 @@ function loginUser() {
         method: "POST",
         body: formData
     })
-        .then(response => response.json())
-        .then(data => {
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (data) {
             if (data.success) {
                 // Reload so the whole page knows the user is logged in
                 location.reload();
@@ -48,7 +50,9 @@ function loginUser() {
                 document.getElementById("login_response").innerHTML = "<div class='alert error'>" + data.message + "</div>";
             }
         })
-        .catch(error => console.error("Error:", error));
+        .catch(function (error) {
+            console.error("Error:", error);
+        });
 
     return false;
 }
@@ -61,11 +65,15 @@ function createUser() {
         method: "POST",
         body: formData
     })
-        .then(response => response.text())
-        .then(data => {
+        .then(function (response) {
+            return response.text();
+        })
+        .then(function (data) {
             document.getElementById("register_response").innerHTML = data;
         })
-        .catch(error => console.error("Error:", error));
+        .catch(function (error) {
+            console.error("Error:", error);
+        });
 
     return false;
 }
@@ -81,9 +89,19 @@ function setTheme(theme) {
         method: "POST",
         body: formData
     })
-        .then(response => response.text())
-        .then(data => {
-            document.getElementById("theme_css").href = "css/theme_" + data + ".css";
+        .then(function (response) {
+            return response.text();
         })
-        .catch(error => console.error("Error:", error));
+        .then(function (data) {
+            var themeLink = document.getElementById("theme_css");
+            if (data == "dark") {
+                themeLink.href = "css/theme_dark.css";
+            } else {
+                // Light is the default in style.css, so remove the dark style sheet
+                themeLink.removeAttribute("href");
+            }
+        })
+        .catch(function (error) {
+            console.error("Error:", error);
+        });
 }

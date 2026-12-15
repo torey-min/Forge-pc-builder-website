@@ -653,3 +653,14 @@ p {
     width: 100%;
     margin: 15px 0 10px;
 }
+
+.checklist-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.checklist-row .button.small {
+    padding: 4px 10px;
+    font-size: 11px;
+}
