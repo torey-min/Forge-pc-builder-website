@@ -7,7 +7,8 @@ $page_title = $category . ' components';
 include 'header.php';
 
 // Get the list of brands for this category, to make the checkboxes
-$stmt = $conn->prepare("SELECT DISTINCT brand FROM components WHERE type = ? AND is_active = 1 ORDER BY brand");
+$sql = "SELECT DISTINCT brand FROM components WHERE type = ? AND is_active = 1 ORDER BY brand";
+$stmt = $conn->prepare($sql);
 $stmt->bind_param("s", $category);
 $stmt->execute();
 $brand_result = $stmt->get_result();
@@ -55,7 +56,8 @@ $brand_result = $stmt->get_result();
                 <?php
                 // One dropdown for each dropdown column, filled from the database
                 foreach ($dropdowns as $field => $label) {
-                    $result = $conn->query("SELECT DISTINCT $field FROM $spec_table ORDER BY $field");
+                    $sql = "SELECT DISTINCT $field FROM $spec_table ORDER BY $field";
+                    $result = $conn->query($sql);
                 ?>
                     <div class="filter">
                         <label for="f_<?php echo $field; ?>"><?php echo $label; ?></label>
@@ -71,7 +73,8 @@ $brand_result = $stmt->get_result();
                 <?php
                 // One slider for each slider column. The slider goes from 0 up to the biggest value in the table.
                 foreach ($sliders as $field => $label) {
-                    $result = $conn->query("SELECT MAX($field) AS biggest FROM $spec_table");
+                    $sql = "SELECT MAX($field) AS biggest FROM $spec_table";
+                    $result = $conn->query($sql);
                     $row = $result->fetch_assoc();
                     $biggest = $row['biggest'];
 

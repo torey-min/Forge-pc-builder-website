@@ -21,19 +21,19 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 
 // All the builds for this user, newest first
-$stmt = $conn->prepare("SELECT build_id, name, created_at FROM builds WHERE user_id = ? ORDER BY created_at DESC");
+$sql = "SELECT build_id, name, created_at FROM builds WHERE user_id = ? ORDER BY created_at DESC";
+$stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $builds = $stmt->get_result();
 
 // Used inside the loop to get the components of each build
-$item_stmt = $conn->prepare(
-    "SELECT c.type, c.brand, c.name, c.price, bc.quantity
-     FROM build_components bc
-     JOIN components c ON c.component_id = bc.component_id
-     WHERE bc.build_id = ?
-     ORDER BY c.type"
-);
+$item_sql = "SELECT c.type, c.brand, c.name, c.price, bc.quantity
+             FROM build_components bc
+             JOIN components c ON c.component_id = bc.component_id
+             WHERE bc.build_id = ?
+             ORDER BY c.type";
+$item_stmt = $conn->prepare($item_sql);
 ?>
 <div class="eyebrow">Saved parts</div>
 <h1>My Builds</h1>

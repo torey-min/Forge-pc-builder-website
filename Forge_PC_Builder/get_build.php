@@ -8,7 +8,8 @@ if (count($_SESSION['build']) == 0) {
     exit;
 }
 
-$stmt = $conn->prepare("SELECT brand, name, price FROM components WHERE component_id = ? LIMIT 1");
+$sql = "SELECT brand, name, price FROM components WHERE component_id = ? LIMIT 1";
+$stmt = $conn->prepare($sql);
 
 $total = 0;
 echo "<table class='table'>";

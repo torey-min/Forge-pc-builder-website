@@ -7,7 +7,8 @@ $login_name = trim($_POST['login'] ?? '');
 $login_password = $_POST['password'] ?? '';
 
 // The user can log in with their username or their email
-$stmt = $conn->prepare("SELECT user_id, username, password_hash FROM users WHERE username = ? OR email = ? LIMIT 1");
+$sql = "SELECT user_id, username, password_hash FROM users WHERE username = ? OR email = ? LIMIT 1";
+$stmt = $conn->prepare($sql);
 $stmt->bind_param("ss", $login_name, $login_name);
 $stmt->execute();
 $result = $stmt->get_result();
